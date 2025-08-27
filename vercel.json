@@ -1,0 +1,13 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/nightly",
+      "schedule": "0 15 * * *"
+    }
+  ],
+  "functions": {
+    "app/api/cron/nightly/route.ts": {
+      "maxDuration": 300
+    }
+  }
+}
