@@ -1,5 +1,5 @@
-import { db } from '@/lib/db';
-import { patients, products } from '@/db/schema';
+import { db } from '../lib/db';
+import { patients, products } from '../db/schema';
 
 async function main() {
   const [pat] = await db.insert(patients).values({

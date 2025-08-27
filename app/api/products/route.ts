@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { products } from '@/db/schema';
-import { ilike } from 'drizzle-orm/pg-core/expressions';
+import { ilike } from 'drizzle-orm';
 
 export const runtime = 'edge';
 

@@ -7,7 +7,7 @@ import {
   varchar,
   integer,
   pgEnum,
-  boolean
+  index,
 } from 'drizzle-orm/pg-core';
 
 // Enum for email queue status
@@ -21,7 +21,7 @@ export const patients = pgTable('patients', {
   tz: varchar('tz', { length: 100 }).notNull().default('Pacific/Auckland'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
-  emailIdx: { columns: [t.email], using: 'btree' as const },
+  patientsCreatedAtIdx: index('patients_created_at_idx').on(t.createdAt),
 }));
 
 // Products catalog
@@ -34,8 +34,8 @@ export const products = pgTable('products', {
   notes: text('notes'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
-  nameIdx: { columns: [t.name], using: 'btree' as const },
-  brandIdx: { columns: [t.brand], using: 'btree' as const },
+  productsNameIdx: index('products_name_idx').on(t.name),
+  productsBrandIdx: index('products_brand_idx').on(t.brand),
 }));
 
 // Appointment summaries stored in Vercel Blob (pointer only)
@@ -46,7 +46,7 @@ export const summaries = pgTable('summaries', {
   uploadedBy: varchar('uploaded_by', { length: 191 }).notNull(), // clerk user id or email
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
-  patientIdx: { columns: [t.patientId], using: 'btree' as const },
+  summariesPatientIdx: index('summaries_patient_id_idx').on(t.patientId),
 }));
 
 // Recommendations master
@@ -59,8 +59,7 @@ export const recommendations = pgTable('recommendations', {
   shareTokenUsedAt: timestamp('share_token_used_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
-  patientIdx: { columns: [t.patientId], using: 'btree' as const },
-  tokenIdx: { columns: [t.shareToken], using: 'btree' as const },
+  recommendationsPatientIdx: index('recommendations_patient_id_idx').on(t.patientId),
 }));
 
 // Items under a recommendation
@@ -72,8 +71,8 @@ export const recommendationItems = pgTable('recommendation_items', {
   frequency: varchar('frequency', { length: 255 }).notNull(),
   instructions: text('instructions'),
 }, (t) => ({
-  recIdx: { columns: [t.recommendationId], using: 'btree' as const },
-  productIdx: { columns: [t.productId], using: 'btree' as const },
+  recommendationItemsRecIdx: index('recommendation_items_rec_id_idx').on(t.recommendationId),
+  recommendationItemsProductIdx: index('recommendation_items_product_id_idx').on(t.productId),
 }));
 
 // Email queue
@@ -86,9 +85,9 @@ export const emailQueue = pgTable('email_queue', {
   lastError: text('last_error'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
-  statusIdx: { columns: [t.status], using: 'btree' as const },
-  deliverIdx: { columns: [t.deliverAfterUtc], using: 'btree' as const },
-  patientIdx: { columns: [t.patientId], using: 'btree' as const },
+  emailQueueStatusIdx: index('email_queue_status_idx').on(t.status),
+  emailQueueDeliverAfterIdx: index('email_queue_deliver_after_utc_idx').on(t.deliverAfterUtc),
+  emailQueuePatientIdx: index('email_queue_patient_id_idx').on(t.patientId),
 }));
 
 export type Patient = typeof patients.$inferSelect;
